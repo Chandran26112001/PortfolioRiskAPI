@@ -26,6 +26,19 @@
 - **Errors:** the store raises `NotFoundError`/`ConflictError` (no HTTP knowledge); `error_handlers.py` maps them to 404/409 with one JSON shape. That's `@ControllerAdvice`. Also covers 422, unknown paths, 405 and crashes (500 hides internals).
 - **In-memory data** is lost on every reload and isn't shared between worker processes: the database fixes this in Stage 2.
 
+## Stage 2: Database on Oracle (completed 2026-11-28)
+
+- **Oracle in Docker:** `compose.yaml` runs Oracle Free; passwords live in `.env` (git-ignored). The named volume `oracle-data` keeps data when the container is restarted or recreated; only `docker compose down -v` wipes it. Compose names the project after the folder (`fastapiproject`).
+- **Settings:** `pydantic-settings` is `@ConfigurationProperties`; env vars win over `.env`. `SecretStr` hides the password in logs.
+- **Engine** = `DataSource` + HikariCP pool. python-oracledb **thin mode** = JDBC thin driver (no Oracle Client install).
+- **Models** (`app/models.py`) are JPA entities. Numeric `id` inside, symbol/code in the API. The DB enforces PK, FK, unique and check constraints too. Indexed the `security_id` FK (unindexed FKs cause table locks in Oracle). Column order in the unique key also serves "fund X on date D".
+- **Alembic** = Flyway. `revision --autogenerate` drafts a migration from the models (always read it); `upgrade head` applies it; `upgrade head --sql` prints the script for a DBA.
+- **Session per request** (`get_session` with `yield`) = `@Transactional`: commit on success, rollback on error. Repositories share the request's session.
+- **Routes are `def` now**, because DB calls block; FastAPI runs them in the thread pool.
+- **Duplicates:** Oracle raises ORA-00001, `flush_or_conflict` turns it into a 409. The DB is now the guard against races.
+- **Pagination:** `?limit&offset` → `OFFSET n ROWS FETCH FIRST m ROWS ONLY` plus a `COUNT(*)`. Always order by something unique.
+- **Bind variables:** `WHERE symbol = :symbol_1` = `PreparedStatement ?`. One parse, plan reuse, no SQL injection. `SQL_ECHO=true` shows them.
+
 ## Parked for later stages
 
 - GIL in depth: CPU-bound vs I/O-bound work, and its effect on the web server (Stage 10).
