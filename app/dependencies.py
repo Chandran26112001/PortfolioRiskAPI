@@ -14,6 +14,7 @@ from app.repositories.fund import FundRepository
 from app.repositories.position import PositionRepository
 from app.repositories.price import PriceRepository
 from app.repositories.security import SecurityRepository
+from app.repositories.valuation import ValuationRepository
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
@@ -34,7 +35,12 @@ def get_price_repository(session: SessionDep) -> PriceRepository:
     return PriceRepository(session)
 
 
+def get_valuation_repository(session: SessionDep) -> ValuationRepository:
+    return ValuationRepository(session)
+
+
 SecurityRepoDep = Annotated[SecurityRepository, Depends(get_security_repository)]
+ValuationRepoDep = Annotated[ValuationRepository, Depends(get_valuation_repository)]
 FundRepoDep = Annotated[FundRepository, Depends(get_fund_repository)]
 PositionRepoDep = Annotated[PositionRepository, Depends(get_position_repository)]
 PriceRepoDep = Annotated[PriceRepository, Depends(get_price_repository)]

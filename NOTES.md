@@ -39,6 +39,16 @@
 - **Pagination:** `?limit&offset` → `OFFSET n ROWS FETCH FIRST m ROWS ONLY` plus a `COUNT(*)`. Always order by something unique.
 - **Bind variables:** `WHERE symbol = :symbol_1` = `PreparedStatement ?`. One parse, plan reuse, no SQL injection. `SQL_ECHO=true` shows them.
 
+## Stage 3: Valuation endpoints (completed 2026-11-28)
+
+- **Demo data:** `scripts/seed_demo.py` is idempotent (check, then insert), so running it twice adds nothing. Same idea as the Stage 9 batch load.
+- **Oracle does the maths:** one query per endpoint. `SUM(...) OVER ()` is an analytic function that puts the fund total on every row, so the weight comes out of the same query. `NULLIF(total, 0)` avoids ORA-01476 (divide by zero). Exposure is a `GROUP BY sector`.
+- **LEFT JOIN to prices** keeps positions without a price, so they can be reported instead of silently disappearing.
+- **Service layer** (`app/services/valuation.py`) = `@Service`: routes → service → repository. It rounds (money 0.01, weights 6 dp, banker's rounding `ROUND_HALF_EVEN`) and runs the data-quality checks (`missing_price`, `zero_market_value`, `weights_do_not_sum_to_one`). Round once, at the end.
+- **N+1:** 1 query for the list + 1 per item. Lazy loading in a loop gave 17 queries for 8 positions; `selectinload` + one `IN (...)` query gave 3; a single join gave 1. Same as Hibernate `LAZY` vs `@BatchSize` vs `JOIN FETCH`. Count queries with an engine event listener (`before_cursor_execute`).
+- **SQL vs pandas:** `pd.read_sql` turns `NUMBER` into `float64` (17 digits instead of ~40). SQL for reported numbers and big tables (exact, moves less data); pandas for exploring and statistics like VaR.
+- **Execution plan:** `EXPLAIN PLAN FOR ...` then `DBMS_XPLAN.DISPLAY`; read from the most indented line out. On 8 rows Oracle chose full scans and hash joins, which is right for tiny tables. With bind variables it can't see the values and picked the indexes instead. `EXPLAIN PLAN` is an estimate; `DBMS_XPLAN.DISPLAY_CURSOR` shows the plan actually used. `access(...)` = index lookup, `filter(...)` = read then check.
+
 ## Parked for later stages
 
 - GIL in depth: CPU-bound vs I/O-bound work, and its effect on the web server (Stage 10).

@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 
 from app.error_handlers import register_error_handlers
-from app.routers import funds, health, positions, prices, securities
+from app.routers import funds, health, positions, prices, securities, valuation
 
 app = FastAPI(
     title="Portfolio Risk API",
@@ -17,3 +17,4 @@ app.include_router(securities.router)
 app.include_router(prices.router)
 app.include_router(funds.router)
 app.include_router(positions.router)
+app.include_router(valuation.router)
