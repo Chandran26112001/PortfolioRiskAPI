@@ -1,0 +1,13 @@
+# Keep the build context small and secrets out of the image.
+.env
+.git
+.venv
+.idea
+.vscode
+__pycache__
+.ruff_cache
+.pytest_cache
+.coverage
+htmlcov
+tests
+scripts

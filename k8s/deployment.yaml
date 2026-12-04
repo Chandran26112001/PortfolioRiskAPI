@@ -1,0 +1,72 @@
+# The API: 2 identical pods, each one uvicorn process limited to 1 CPU and 1 GiB.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: risk-api
+  namespace: risk
+  labels:
+    app: risk-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: risk-api # which pods this Deployment owns; must match the template labels
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1 # start 1 new pod before stopping an old one...
+      maxUnavailable: 0 # ...so capacity never drops during a deploy
+  template:
+    metadata:
+      labels:
+        app: risk-api
+    spec:
+      terminationGracePeriodSeconds: 30 # time to finish in-flight requests after SIGTERM
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999 # numeric, so Kubernetes can verify it isn't root
+      containers:
+        - name: api
+          image: portfolio-risk-api:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: risk-api-config
+            - secretRef:
+                name: risk-api-db
+          resources:
+            # requests: what the scheduler reserves on a node (used to place the pod).
+            # limits: the hard cap. Over the CPU limit, the pod is slowed down (throttled);
+            # over the memory limit, it is killed (OOMKilled) and restarted.
+            requests:
+              cpu: 250m # a quarter of a core
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          # Startup: give the app up to 30 s to start before the other probes begin.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 2
+            failureThreshold: 15
+          # Liveness: if the process stops answering, restart the container.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          # Readiness: if Oracle is unreachable, stop sending traffic (but don't restart).
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2

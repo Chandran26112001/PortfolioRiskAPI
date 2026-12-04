@@ -67,6 +67,13 @@ Domain notes:
 
 Out of scope by Chandran's choice: a branch and pull request per stage, and a TypeScript client or frontend.
 
+**Closing plan (decided 2026-12-04):** Chandran wants to finish the preparation in a couple of sittings. Done: stages 0 to 4, the Docker part of stage 6, and stage 7 without Kustomize overlays (manifests in `k8s/`). Remaining focus, in order:
+
+1. **Concurrency and using every core:** the GIL; `async def` vs `def` vs CPU-bound work; uvicorn workers vs cores (container CPU limit, not `os.cpu_count()`); a CPU-bound VaR/ES job run in a `ProcessPoolExecutor` sized from the cgroup limit; measured with a small load test and shown as a timeline visualization (which process/core handled what, when).
+2. Then close out with a summary of what was covered and a short pointer list for the stages not done (5, 7 to 13).
+
+Claude now runs the commands itself and explains them (Chandran's request, 2026-11-28).
+
 ## Definition of done for each stage
 
 - The code runs, and Chandran has run it himself.

@@ -1,0 +1,11 @@
+# Oracle runs outside the cluster (in docker compose here; a managed database in production).
+# An ExternalName Service gives it a stable in-cluster name, oracle-db. Moving to another
+# database host means changing this one line, not every Deployment.
+apiVersion: v1
+kind: Service
+metadata:
+  name: oracle-db
+  namespace: risk
+spec:
+  type: ExternalName
+  externalName: host.docker.internal # Docker Desktop's name for this Windows machine

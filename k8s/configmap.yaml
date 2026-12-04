@@ -1,0 +1,14 @@
+# Non-secret settings, injected as environment variables (pydantic-settings reads them).
+# The password is NOT here: it lives in the Secret risk-api-db, created with kubectl.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: risk-api-config
+  namespace: risk
+data:
+  ORACLE_HOST: oracle-db # the Service in oracle-db.yaml, not a raw host name
+  ORACLE_PORT: "1521"
+  ORACLE_SERVICE: FREEPDB1
+  ORACLE_APP_USER: risk_app
+  # One uvicorn process per pod: scale with replicas, and let Kubernetes spread them.
+  WEB_CONCURRENCY: "1"

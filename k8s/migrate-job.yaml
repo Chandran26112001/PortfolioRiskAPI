@@ -1,0 +1,33 @@
+# Runs `alembic upgrade head` once, before the API is deployed or upgraded.
+# A Job, not part of the Deployment: with 2+ replicas, each would race to migrate.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: risk-migrate
+  namespace: risk
+spec:
+  backoffLimit: 2 # retry twice, then give up and report failure
+  ttlSecondsAfterFinished: 600 # delete the finished Job after 10 minutes, so it can run again
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999 # the 'app' user from the Dockerfile
+      containers:
+        - name: migrate
+          image: portfolio-risk-api:dev
+          imagePullPolicy: IfNotPresent # use the image built locally; there is no registry
+          command: ["alembic", "upgrade", "head"]
+          envFrom:
+            - configMapRef:
+                name: risk-api-config
+            - secretRef:
+                name: risk-api-db
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

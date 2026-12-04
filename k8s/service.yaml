@@ -1,0 +1,16 @@
+# One stable address in front of all ready risk-api pods, load-balancing between them.
+# LoadBalancer on Docker Desktop publishes it on localhost; on AWS it would create an NLB.
+# Port 8080 so it doesn't clash with the docker compose API on 8000.
+apiVersion: v1
+kind: Service
+metadata:
+  name: risk-api
+  namespace: risk
+spec:
+  type: LoadBalancer
+  selector:
+    app: risk-api # sends traffic to pods with this label, and only while they are Ready
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

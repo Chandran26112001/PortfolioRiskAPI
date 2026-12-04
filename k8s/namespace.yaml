@@ -1,0 +1,5 @@
+# A namespace groups everything for this app, so it can be listed or deleted in one go.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: risk

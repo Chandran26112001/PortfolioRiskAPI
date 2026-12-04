@@ -1,4 +1,6 @@
-# Local development services. Start with: docker compose up -d
+# Local stack: Oracle, a one-off migration job, and the API.
+#   Oracle only:   docker compose up -d oracle
+#   Everything:    docker compose up -d --build
 services:
   oracle:
     # Community image of Oracle Database Free; "faststart" ships a pre-built database.
@@ -18,6 +20,37 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+
+  # Runs `alembic upgrade head` once and exits. Migrations are a separate step, not part of
+  # API start-up: with several API replicas, each would otherwise race to migrate.
+  migrate:
+    build: .
+    image: portfolio-risk-api:dev
+    command: ["alembic", "upgrade", "head"]
+    environment: &database-env
+      ORACLE_HOST: oracle # the service name is the hostname on the compose network
+      ORACLE_APP_USER: ${ORACLE_APP_USER:-risk_app}
+      ORACLE_APP_PASSWORD: ${ORACLE_APP_PASSWORD:?Set ORACLE_APP_PASSWORD in .env}
+    depends_on:
+      oracle:
+        condition: service_healthy
+
+  api:
+    build: .
+    image: portfolio-risk-api:dev
+    container_name: risk-api
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      <<: *database-env
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2} # uvicorn worker processes
+    # Like a Kubernetes CPU/memory limit: the container sees at most 2 cores and 1 GB.
+    cpus: 2
+    mem_limit: 1g
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
 
 volumes:
   oracle-data:
