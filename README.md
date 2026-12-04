@@ -17,6 +17,24 @@ uv run uvicorn app.main:app --reload
 
 API docs: http://127.0.0.1:8000/docs. Set `SQL_ECHO=true` in `.env` to log every SQL statement.
 
+## Tests
+
+Tests run against Oracle, in a separate schema (`risk_test`), so dev data is never touched.
+Each test runs in a transaction that is rolled back; the schema is migrated automatically.
+
+One-time setup, after setting `ORACLE_TEST_PASSWORD` in `.env`:
+
+```powershell
+$pw = (Select-String -Path .env -Pattern '^ORACLE_TEST_PASSWORD=(.*)$').Matches[0].Groups[1].Value; docker exec risk-oracle createAppUser risk_test $pw
+```
+
+Then:
+
+```powershell
+uv run pytest            # all tests
+uv run pytest --cov      # with a coverage report
+```
+
 ## Code quality
 
 ```powershell

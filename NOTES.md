@@ -49,6 +49,19 @@
 - **SQL vs pandas:** `pd.read_sql` turns `NUMBER` into `float64` (17 digits instead of ~40). SQL for reported numbers and big tables (exact, moves less data); pandas for exploring and statistics like VaR.
 - **Execution plan:** `EXPLAIN PLAN FOR ...` then `DBMS_XPLAN.DISPLAY`; read from the most indented line out. On 8 rows Oracle chose full scans and hash joins, which is right for tiny tables. With bind variables it can't see the values and picked the indexes instead. `EXPLAIN PLAN` is an estimate; `DBMS_XPLAN.DISPLAY_CURSOR` shows the plan actually used. `access(...)` = index lookup, `filter(...)` = read then check.
 
+## Stage 4: Testing (completed 2026-11-28)
+
+- **pytest** = JUnit. A test is any `test_*` function; `assert` is the whole assertion library. `@pytest.mark.parametrize` = `@ParameterizedTest`.
+- **Fixtures** (`tests/conftest.py`) = `@BeforeEach` + Spring test beans in one idea: a test asks for `client` or `db_session` by parameter name and pytest builds it. `scope="session"` = built once per run (the migrated engine); `yield` = the teardown point.
+- **Real Oracle, separate schema** `risk_test`: dev data is never touched. Not SQLite, because of Oracle-only behaviour: `''` is stored as NULL (ORA-01400), `REGEXP_LIKE` checks, analytic `SUM() OVER ()`, `OFFSET/FETCH`.
+- **Alembic migrates the test schema** at the start of the run, so tests also catch a migration that doesn't match the models.
+- **Isolation:** one outer transaction per test, rolled back at the end = `@Transactional` on a Spring test. Each request gets its own session on a SAVEPOINT, so commit/rollback behave as in production. Checked: the test tables are empty after a full run.
+- **`dependency_overrides`** = `@MockBean`: swap `get_session` for the test transaction, or a repository for one that raises, to test the 500 path.
+- **Test layers:** API tests through `TestClient` (most of them), service unit tests with a fake repository and no database (edge cases like a fund worth zero, banker's rounding ties), and Oracle tests that bypass Pydantic to prove the constraints hold.
+- **N+1 guard:** a test counts the SELECTs a valuation request sends (2) and fails if that grows.
+- **Warnings are errors** (`filterwarnings = ["error"]`): deprecations are fixed now, not found in production. `httpx2` replaced `httpx` for `TestClient`.
+- **Coverage** 98% (`uv run pytest --cov`). Read the Missing column, not the percentage: the gaps here are the real `get_session` (replaced on purpose) and defensive branches.
+
 ## Parked for later stages
 
 - GIL in depth: CPU-bound vs I/O-bound work, and its effect on the web server (Stage 10).

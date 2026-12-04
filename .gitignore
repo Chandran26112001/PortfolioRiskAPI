@@ -14,3 +14,7 @@ wheels/
 
 # IDE settings (PyCharm / IntelliJ)
 .idea/
+
+# Test coverage data
+.coverage
+htmlcov/
