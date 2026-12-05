@@ -1,0 +1,13 @@
+* toml - Tom's Obvious Minimal Language
+* REPL - Read Eval Print Loop
+
+
+Decide if the process if CPU Bound or I/O Bound:
+
+MultiProcessing - True Parallelism - ProcessPoolExecutor - Thread Pool
+MultiThreading - Concurrency - Single Process - Event Loop - Asyncio(ThreadPoolExecutor)
+
+
+In MultiThreading: 2 types: async def & def:
+* async def: if need to wait 300 ms, the thread doesn't wait for it. It pauses and when the blocking call is done, it resumes from there. So technically it is non-blocking.
+* def:       if need to wait 300 ms, the thread waits for it.        It is stuck at that work and waits for the job to be done. 		  So technically it is blocking.

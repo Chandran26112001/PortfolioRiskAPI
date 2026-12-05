@@ -1,4 +1,4 @@
-# Keep the build context small and secrets out of the image.
+﻿# Keep the build context small and secrets out of the image.
 .env
 .git
 .venv
@@ -10,4 +10,3 @@ __pycache__
 .coverage
 htmlcov
 tests
-scripts

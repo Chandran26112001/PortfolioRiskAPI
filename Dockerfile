@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+﻿# syntax=docker/dockerfile:1
 
 # Multi-stage build: stage 1 has uv and builds the virtual environment; stage 2 copies only
 # the result, so the final image has no build tools and is smaller and safer.
@@ -26,6 +26,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY app ./app
+COPY scripts ./scripts
 
 # ---- Stage 2: runtime --------------------------------------------------------------------
 FROM python:3.12.16-slim-trixie AS runtime

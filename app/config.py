@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     # Log every SQL statement and its bind values. For local debugging only.
     sql_echo: bool = False
 
+    # Concurrency lab (/lab endpoints): off unless switched on, never in production.
+    lab_enabled: bool = False
+    # Processes for CPU-bound work. 0 = one per CPU the container may use.
+    cpu_pool_size: int = 0
+
     @property
     def database_url(self) -> URL:
         """SQLAlchemy URL for python-oracledb. URL.create escapes special characters."""

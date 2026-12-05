@@ -30,22 +30,32 @@ The API listens on http://127.0.0.1:8000 (stop any local `uvicorn` first, it use
 port). `/health` is liveness, `/ready` also checks Oracle. The API container is limited to
 2 CPUs and 1 GB, and runs `WEB_CONCURRENCY` (default 2) uvicorn worker processes.
 
-## Run on Kubernetes (Docker Desktop)
+## Run everything on Kubernetes (Docker Desktop)
 
-Needs Oracle running (`docker compose up -d oracle`) and the image built (`docker compose build`).
+Oracle and the API both run in the cluster; docker compose is not needed. Docker is only
+used to build the image. Stop the compose stack first (`docker compose stop`) so port 1521
+is free.
 
 ```powershell
 kubectl config use-context docker-desktop
+docker build -t portfolio-risk-api:dev .
 kubectl apply -f k8s/namespace.yaml
 $pw = (Select-String -Path .env -Pattern '^ORACLE_APP_PASSWORD=(.*)$').Matches[0].Groups[1].Value; kubectl -n risk create secret generic risk-api-db --from-literal=ORACLE_APP_PASSWORD=$pw
+$pw = (Select-String -Path .env -Pattern '^ORACLE_PASSWORD=(.*)$').Matches[0].Groups[1].Value; kubectl -n risk create secret generic oracle-admin --from-literal=ORACLE_PASSWORD=$pw
 kubectl apply -f k8s/configmap.yaml -f k8s/oracle-db.yaml
+kubectl -n risk rollout status statefulset/oracle --timeout=420s   # first start copies 3 GB
 kubectl apply -f k8s/migrate-job.yaml
-kubectl -n risk wait --for=condition=complete job/risk-migrate --timeout=120s
+kubectl -n risk wait --for=condition=complete job/risk-migrate --timeout=180s
 kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
 kubectl -n risk rollout status deployment/risk-api
+kubectl -n risk exec deploy/risk-api -- python -m scripts.seed_demo   # optional demo data
 ```
 
-The API is then on http://localhost:8080. Remove everything with `kubectl delete namespace risk`.
+- API: http://localhost:8080. Oracle: `localhost:1521` (service `oracle-db-local`, for
+  DBeaver and pytest; local development only).
+- Oracle's data lives on a PersistentVolumeClaim (`oradata-oracle-0`), so it survives pod
+  restarts. `kubectl delete namespace risk` removes everything, data included.
+- The test schema: `$pw = (Select-String -Path .env -Pattern '^ORACLE_TEST_PASSWORD=(.*)$').Matches[0].Groups[1].Value; kubectl -n risk exec oracle-0 -- createAppUser risk_test $pw`
 
 ## Tests
 

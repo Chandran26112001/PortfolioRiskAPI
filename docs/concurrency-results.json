@@ -1,0 +1,1565 @@
+{
+ "cpu_limit": 2,
+ "scenarios": [
+  {
+   "key": "wait-async",
+   "title": "I/O wait, async def + await",
+   "path": "/lab/wait-async?ms=300",
+   "requests": 20,
+   "workers": 1,
+   "pool_size": 0,
+   "wall": 0.3257923999335617,
+   "responses": [
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7287536,
+     "finished_at": 1796467501.0281248,
+     "var": null,
+     "client_sent": 0.0005359000060707331,
+     "latency": 0.3023675999138504
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.729047,
+     "finished_at": 1796467501.0297167,
+     "var": null,
+     "client_sent": 0.000884900102391839,
+     "latency": 0.30307459994219244
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7292666,
+     "finished_at": 1796467501.0301597,
+     "var": null,
+     "client_sent": 0.001246199943125248,
+     "latency": 0.3030446001794189
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7439938,
+     "finished_at": 1796467501.0439026,
+     "var": null,
+     "client_sent": 0.0015573001001030207,
+     "latency": 0.31704410002566874
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.743796,
+     "finished_at": 1796467501.0434115,
+     "var": null,
+     "client_sent": 0.0018949999939650297,
+     "latency": 0.3171244999393821
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7445087,
+     "finished_at": 1796467501.0441663,
+     "var": null,
+     "client_sent": 0.0022605000995099545,
+     "latency": 0.31744439993053675
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.744644,
+     "finished_at": 1796467501.0444634,
+     "var": null,
+     "client_sent": 0.002639499958604574,
+     "latency": 0.31772900000214577
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7447798,
+     "finished_at": 1796467501.0447598,
+     "var": null,
+     "client_sent": 0.0028766999021172523,
+     "latency": 0.31782910018227994
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7450335,
+     "finished_at": 1796467501.0451126,
+     "var": null,
+     "client_sent": 0.003089600009843707,
+     "latency": 0.3185529001057148
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7452102,
+     "finished_at": 1796467501.0453944,
+     "var": null,
+     "client_sent": 0.0032858001068234444,
+     "latency": 0.3180551999248564
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7456331,
+     "finished_at": 1796467501.0456462,
+     "var": null,
+     "client_sent": 0.003508599940687418,
+     "latency": 0.3184752000961453
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.745814,
+     "finished_at": 1796467501.045952,
+     "var": null,
+     "client_sent": 0.003771000076085329,
+     "latency": 0.3185409000143409
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.745985,
+     "finished_at": 1796467501.046196,
+     "var": null,
+     "client_sent": 0.004016200080513954,
+     "latency": 0.31863550003618
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.746278,
+     "finished_at": 1796467501.0466921,
+     "var": null,
+     "client_sent": 0.004219399997964501,
+     "latency": 0.3193977999035269
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.746141,
+     "finished_at": 1796467501.046466,
+     "var": null,
+     "client_sent": 0.004431999986991286,
+     "latency": 0.31867070007137954
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7464316,
+     "finished_at": 1796467501.046961,
+     "var": null,
+     "client_sent": 0.004654499934986234,
+     "latency": 0.31940210005268455
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7465842,
+     "finished_at": 1796467501.0471947,
+     "var": null,
+     "client_sent": 0.004843099974095821,
+     "latency": 0.3195983001496643
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7469134,
+     "finished_at": 1796467501.0474744,
+     "var": null,
+     "client_sent": 0.005108499899506569,
+     "latency": 0.31973310001194477
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7471242,
+     "finished_at": 1796467501.0477092,
+     "var": null,
+     "client_sent": 0.005311199929565191,
+     "latency": 0.3199526001699269
+    },
+    {
+     "mode": "wait-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467500.7472804,
+     "finished_at": 1796467501.0479295,
+     "var": null,
+     "client_sent": 0.005512800067663193,
+     "latency": 0.3202521000057459
+    }
+   ],
+   "probes": [
+    {
+     "at": 0.00012150011025369167,
+     "latency": 0.013321599923074245
+    },
+    {
+     "at": 0.059223399963229895,
+     "latency": 0.002506999997422099
+    },
+    {
+     "at": 0.12114960001781583,
+     "latency": 0.003236599965021014
+    },
+    {
+     "at": 0.18295620009303093,
+     "latency": 0.003686700016260147
+    },
+    {
+     "at": 0.2465123999863863,
+     "latency": 0.003338600043207407
+    },
+    {
+     "at": 0.3029243000783026,
+     "latency": 0.002113000024110079
+    }
+   ]
+  },
+  {
+   "key": "wait-blocking-async",
+   "title": "I/O wait, async def + time.sleep (bug)",
+   "path": "/lab/wait-blocking-async?ms=300",
+   "requests": 8,
+   "workers": 1,
+   "pool_size": 0,
+   "wall": 2.4181806999258697,
+   "responses": [
+    {
+     "mode": "wait-blocking-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467506.0295892,
+     "finished_at": 1796467506.3297784,
+     "var": null,
+     "client_sent": 0.0005363000091165304,
+     "latency": 0.30361120007000864
+    },
+    {
+     "mode": "wait-blocking-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467506.330774,
+     "finished_at": 1796467506.6309605,
+     "var": null,
+     "client_sent": 0.0009419000707566738,
+     "latency": 0.6044163999613374
+    },
+    {
+     "mode": "wait-blocking-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467506.6321359,
+     "finished_at": 1796467506.9322863,
+     "var": null,
+     "client_sent": 0.0013188999146223068,
+     "latency": 0.9053582001943141
+    },
+    {
+     "mode": "wait-blocking-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467506.933793,
+     "finished_at": 1796467507.2341824,
+     "var": null,
+     "client_sent": 0.0016288000624626875,
+     "latency": 1.207349899923429
+    },
+    {
+     "mode": "wait-blocking-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467507.23629,
+     "finished_at": 1796467507.5364635,
+     "var": null,
+     "client_sent": 0.001944500021636486,
+     "latency": 1.5091987999621779
+    },
+    {
+     "mode": "wait-blocking-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467507.5384943,
+     "finished_at": 1796467507.8386507,
+     "var": null,
+     "client_sent": 0.0023505999706685543,
+     "latency": 1.8110086000524461
+    },
+    {
+     "mode": "wait-blocking-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467508.1428218,
+     "finished_at": 1796467508.4430041,
+     "var": null,
+     "client_sent": 0.0025943999644368887,
+     "latency": 2.4154616999439895
+    },
+    {
+     "mode": "wait-blocking-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467507.8404357,
+     "finished_at": 1796467508.1411228,
+     "var": null,
+     "client_sent": 0.002917800098657608,
+     "latency": 2.1126431999728084
+    }
+   ],
+   "probes": [
+    {
+     "at": 0.0001026000827550888,
+     "latency": 0.005209599854424596
+    },
+    {
+     "at": 0.06486120005138218,
+     "latency": 0.842196699930355
+    },
+    {
+     "at": 0.9661046001128852,
+     "latency": 0.24329409981146455
+    },
+    {
+     "at": 1.2622718000784516,
+     "latency": 0.2492348998785019
+    },
+    {
+     "at": 1.5711636000778526,
+     "latency": 0.24268110003322363
+    },
+    {
+     "at": 1.8790772000793368,
+     "latency": 0.2368576000444591
+    },
+    {
+     "at": 2.1754099000245333,
+     "latency": 0.24316899990662932
+    }
+   ]
+  },
+  {
+   "key": "wait-thread",
+   "title": "I/O wait, def (thread pool)",
+   "path": "/lab/wait-thread?ms=300",
+   "requests": 20,
+   "workers": 1,
+   "pool_size": 0,
+   "wall": 0.329951899824664,
+   "responses": [
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.4971535,
+     "finished_at": 1796467512.7977257,
+     "var": null,
+     "client_sent": 0.00048329983837902546,
+     "latency": 0.30546900001354516
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.4970737,
+     "finished_at": 1796467512.797622,
+     "var": null,
+     "client_sent": 0.0008231999818235636,
+     "latency": 0.3047179998829961
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.4969897,
+     "finished_at": 1796467512.7971087,
+     "var": null,
+     "client_sent": 0.0011650999076664448,
+     "latency": 0.3038538999389857
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.508878,
+     "finished_at": 1796467512.809001,
+     "var": null,
+     "client_sent": 0.0014908998273313046,
+     "latency": 0.31516010011546314
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.509828,
+     "finished_at": 1796467512.809899,
+     "var": null,
+     "client_sent": 0.0017549998592585325,
+     "latency": 0.3154806001111865
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.5103626,
+     "finished_at": 1796467512.810714,
+     "var": null,
+     "client_sent": 0.0019437998998910189,
+     "latency": 0.3160117999650538
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.5122867,
+     "finished_at": 1796467512.8124225,
+     "var": null,
+     "client_sent": 0.0021668998524546623,
+     "latency": 0.3175762000028044
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.5127404,
+     "finished_at": 1796467512.812855,
+     "var": null,
+     "client_sent": 0.002490699989721179,
+     "latency": 0.31799139990471303
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.5134065,
+     "finished_at": 1796467512.8136077,
+     "var": null,
+     "client_sent": 0.0026652999222278595,
+     "latency": 0.3182447000872344
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.514446,
+     "finished_at": 1796467512.8145602,
+     "var": null,
+     "client_sent": 0.0028938998002558947,
+     "latency": 0.3189293001778424
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.5155032,
+     "finished_at": 1796467512.8156223,
+     "var": null,
+     "client_sent": 0.0031442998442798853,
+     "latency": 0.32026359997689724
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.5150275,
+     "finished_at": 1796467512.8152912,
+     "var": null,
+     "client_sent": 0.0033481998834758997,
+     "latency": 0.3192461000289768
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.516036,
+     "finished_at": 1796467512.8162887,
+     "var": null,
+     "client_sent": 0.0035524999257177114,
+     "latency": 0.3212951000314206
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.5164092,
+     "finished_at": 1796467512.81654,
+     "var": null,
+     "client_sent": 0.003823600010946393,
+     "latency": 0.32055599987506866
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.5169497,
+     "finished_at": 1796467512.8172798,
+     "var": null,
+     "client_sent": 0.0040413998067379,
+     "latency": 0.3227290001232177
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.5175533,
+     "finished_at": 1796467512.8178606,
+     "var": null,
+     "client_sent": 0.0042375000193715096,
+     "latency": 0.3217158999759704
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.518175,
+     "finished_at": 1796467512.8186917,
+     "var": null,
+     "client_sent": 0.004418700002133846,
+     "latency": 0.3254819998983294
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.5187304,
+     "finished_at": 1796467512.819711,
+     "var": null,
+     "client_sent": 0.004639799939468503,
+     "latency": 0.32319559995085
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.51918,
+     "finished_at": 1796467512.819332,
+     "var": null,
+     "client_sent": 0.004837399814277887,
+     "latency": 0.3246040001977235
+    },
+    {
+     "mode": "wait-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467512.5194845,
+     "finished_at": 1796467512.8195863,
+     "var": null,
+     "client_sent": 0.005134599981829524,
+     "latency": 0.3238106998614967
+    }
+   ],
+   "probes": [
+    {
+     "at": 9.409990161657333e-05,
+     "latency": 0.010954200057312846
+    },
+    {
+     "at": 0.050668800016865134,
+     "latency": 0.0031789999920874834
+    },
+    {
+     "at": 0.11297489982098341,
+     "latency": 0.0037632000166922808
+    },
+    {
+     "at": 0.1744291998911649,
+     "latency": 0.004172899993136525
+    },
+    {
+     "at": 0.23636599979363382,
+     "latency": 0.003909500082954764
+    },
+    {
+     "at": 0.2980153998360038,
+     "latency": 0.0030261999927461147
+    }
+   ]
+  },
+  {
+   "key": "cpu-async",
+   "title": "CPU, async def (bug)",
+   "path": "/lab/cpu-async",
+   "requests": 8,
+   "workers": 1,
+   "pool_size": 0,
+   "wall": 2.3662153999321163,
+   "responses": [
+    {
+     "mode": "cpu-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467517.6752567,
+     "finished_at": 1796467517.9894762,
+     "var": 13911.558477777404,
+     "client_sent": 0.00047859991900622845,
+     "latency": 0.31818000017665327
+    },
+    {
+     "mode": "cpu-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467517.9905577,
+     "finished_at": 1796467518.2477531,
+     "var": 13911.558477777404,
+     "client_sent": 0.000800000037997961,
+     "latency": 0.5759608999360353
+    },
+    {
+     "mode": "cpu-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467518.248699,
+     "finished_at": 1796467518.5610716,
+     "var": 13911.558477777404,
+     "client_sent": 0.001223500119522214,
+     "latency": 0.8889072998426855
+    },
+    {
+     "mode": "cpu-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467518.562663,
+     "finished_at": 1796467518.8263297,
+     "var": 13911.558477777404,
+     "client_sent": 0.001560000004246831,
+     "latency": 1.1542066000401974
+    },
+    {
+     "mode": "cpu-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467518.8283124,
+     "finished_at": 1796467519.150967,
+     "var": 13911.558477777404,
+     "client_sent": 0.0018164000939577818,
+     "latency": 1.4784867998678237
+    },
+    {
+     "mode": "cpu-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467519.152907,
+     "finished_at": 1796467519.4726985,
+     "var": 13911.558477777404,
+     "client_sent": 0.0020240000449121,
+     "latency": 1.7996014000382274
+    },
+    {
+     "mode": "cpu-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467519.4740775,
+     "finished_at": 1796467519.7481859,
+     "var": 13911.558477777404,
+     "client_sent": 0.0022394999396055937,
+     "latency": 2.0750829000025988
+    },
+    {
+     "mode": "cpu-async",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "MainThread",
+     "started_at": 1796467519.7499847,
+     "finished_at": 1796467520.0366828,
+     "var": 13911.558477777404,
+     "client_sent": 0.002581000095233321,
+     "latency": 2.363508699927479
+    }
+   ],
+   "probes": [
+    {
+     "at": 7.420009933412075e-05,
+     "latency": 0.005076299887150526
+    },
+    {
+     "at": 0.044277200009673834,
+     "latency": 0.8462145999073982
+    },
+    {
+     "at": 0.9547321998979896,
+     "latency": 0.20146190002560616
+    },
+    {
+     "at": 1.217826799955219,
+     "latency": 0.2628663999494165
+    },
+    {
+     "at": 1.5408739999402314,
+     "latency": 0.26113330014050007
+    },
+    {
+     "at": 1.8668965001124889,
+     "latency": 0.21086289989762008
+    },
+    {
+     "at": 2.1288556999061257,
+     "latency": 0.23771970020607114
+    }
+   ]
+  },
+  {
+   "key": "cpu-thread-1w",
+   "title": "CPU, def, 1 worker",
+   "path": "/lab/cpu-thread",
+   "requests": 8,
+   "workers": 1,
+   "pool_size": 0,
+   "wall": 2.6337231998331845,
+   "responses": [
+    {
+     "mode": "cpu-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467525.142587,
+     "finished_at": 1796467526.2791674,
+     "var": 13911.558477777404,
+     "client_sent": 0.0004900000058114529,
+     "latency": 1.8224326998461038
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467525.131892,
+     "finished_at": 1796467526.8880732,
+     "var": 13911.558477777404,
+     "client_sent": 0.0008286000229418278,
+     "latency": 2.19486579997465
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467525.1266415,
+     "finished_at": 1796467526.6438699,
+     "var": 13911.558477777404,
+     "client_sent": 0.001199999824166298,
+     "latency": 2.1998691000044346
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467525.5442843,
+     "finished_at": 1796467527.2741823,
+     "var": 13911.558477777404,
+     "client_sent": 0.001515599898993969,
+     "latency": 2.315764300059527
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467525.577024,
+     "finished_at": 1796467527.2962244,
+     "var": 13911.558477777404,
+     "client_sent": 0.0017766999080777168,
+     "latency": 2.315095500089228
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467525.991134,
+     "finished_at": 1796467527.2103217,
+     "var": 13911.558477777404,
+     "client_sent": 0.0019951998256146908,
+     "latency": 2.1932102001737803
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467526.5463424,
+     "finished_at": 1796467527.6795287,
+     "var": 13911.558477777404,
+     "client_sent": 0.0022449998650699854,
+     "latency": 2.5614138001110405
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 1,
+     "work_pid": 1,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467526.7945738,
+     "finished_at": 1796467527.7557235,
+     "var": 13911.558477777404,
+     "client_sent": 0.0025785998441278934,
+     "latency": 2.6311177001334727
+    }
+   ],
+   "probes": [
+    {
+     "at": 8.050003089010715e-05,
+     "latency": 0.0052351998165249825
+    },
+    {
+     "at": 0.06692779995501041,
+     "latency": 0.09734059986658394
+    },
+    {
+     "at": 0.22041679988615215,
+     "latency": 0.23383990000002086
+    },
+    {
+     "at": 0.5130641998257488,
+     "latency": 0.7843742000404745
+    },
+    {
+     "at": 1.3575082998722792,
+     "latency": 0.1352056001778692
+    },
+    {
+     "at": 1.5578809999860823,
+     "latency": 0.2025043999310583
+    },
+    {
+     "at": 1.8229403998702765,
+     "latency": 0.28236790001392365
+    },
+    {
+     "at": 2.1639139000326395,
+     "latency": 0.03754949988797307
+    },
+    {
+     "at": 2.256639000028372,
+     "latency": 0.06621199985966086
+    },
+    {
+     "at": 2.3803325998596847,
+     "latency": 0.16006430005654693
+    },
+    {
+     "at": 2.612559299916029,
+     "latency": 0.02078239992260933
+    }
+   ]
+  },
+  {
+   "key": "cpu-thread-2w",
+   "title": "CPU, def, 2 workers",
+   "path": "/lab/cpu-thread",
+   "requests": 8,
+   "workers": 2,
+   "pool_size": 0,
+   "wall": 1.6001104000024498,
+   "responses": [
+    {
+     "mode": "cpu-thread",
+     "server_pid": 8,
+     "work_pid": 8,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467533.5579379,
+     "finished_at": 1796467535.0418334,
+     "var": 13911.558477777404,
+     "client_sent": 0.000602200161665678,
+     "latency": 1.5436596998479217
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 8,
+     "work_pid": 8,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467533.5208826,
+     "finished_at": 1796467535.052929,
+     "var": 13911.558477777404,
+     "client_sent": 0.000977999996393919,
+     "latency": 1.5425382000394166
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 8,
+     "work_pid": 8,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467533.5157425,
+     "finished_at": 1796467534.9899833,
+     "var": 13911.558477777404,
+     "client_sent": 0.0012733000330626965,
+     "latency": 1.5426187000703067
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 8,
+     "work_pid": 8,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467533.8433387,
+     "finished_at": 1796467535.0546455,
+     "var": 13911.558477777404,
+     "client_sent": 0.0015573001001030207,
+     "latency": 1.5430085000116378
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 9,
+     "work_pid": 9,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467533.5434632,
+     "finished_at": 1796467534.644484,
+     "var": 13911.558477777404,
+     "client_sent": 0.001790700014680624,
+     "latency": 1.17874740017578
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 9,
+     "work_pid": 9,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467533.5223577,
+     "finished_at": 1796467534.9338167,
+     "var": 13911.558477777404,
+     "client_sent": 0.0020222000312060118,
+     "latency": 1.437815499957651
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 9,
+     "work_pid": 9,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467533.7925954,
+     "finished_at": 1796467535.078377,
+     "var": 13911.558477777404,
+     "client_sent": 0.002203900134190917,
+     "latency": 1.5975226999726146
+    },
+    {
+     "mode": "cpu-thread",
+     "server_pid": 9,
+     "work_pid": 9,
+     "thread": "AnyIO worker thread",
+     "started_at": 1796467533.745398,
+     "finished_at": 1796467535.1111448,
+     "var": 13911.558477777404,
+     "client_sent": 0.0026180001441389322,
+     "latency": 1.597467799903825
+    }
+   ],
+   "probes": [
+    {
+     "at": 8.480018004775047e-05,
+     "latency": 0.005833299830555916
+    },
+    {
+     "at": 0.06790500017814338,
+     "latency": 0.2125262999907136
+    },
+    {
+     "at": 0.3317187000066042,
+     "latency": 0.04411790007725358
+    },
+    {
+     "at": 0.4391884000506252,
+     "latency": 0.02555040013976395
+    },
+    {
+     "at": 0.5161391000729054,
+     "latency": 0.0390671999193728
+    },
+    {
+     "at": 0.6093859001994133,
+     "latency": 0.06016179989092052
+    },
+    {
+     "at": 0.7333490001037717,
+     "latency": 0.0948743000626564
+    },
+    {
+     "at": 0.8895519999787211,
+     "latency": 0.25314250006340444
+    },
+    {
+     "at": 1.2008003001101315,
+     "latency": 0.22732950001955032
+    },
+    {
+     "at": 1.4789768001064658,
+     "latency": 0.10666529997251928
+    }
+   ]
+  },
+  {
+   "key": "cpu-process",
+   "title": "CPU, process pool of 2",
+   "path": "/lab/cpu-process",
+   "requests": 8,
+   "workers": 1,
+   "pool_size": 2,
+   "wall": 1.1819964998867363,
+   "responses": [
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 8,
+     "thread": "MainThread",
+     "started_at": 1796467540.0560079,
+     "finished_at": 1796467540.3197954,
+     "var": 13911.558477777404,
+     "client_sent": 0.000664199935272336,
+     "latency": 0.2694701999425888
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 11,
+     "thread": "MainThread",
+     "started_at": 1796467540.0560565,
+     "finished_at": 1796467540.3239868,
+     "var": 13911.558477777404,
+     "client_sent": 0.0010494999587535858,
+     "latency": 0.2727308999747038
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 8,
+     "thread": "MainThread",
+     "started_at": 1796467540.3201313,
+     "finished_at": 1796467540.6241567,
+     "var": 13911.558477777404,
+     "client_sent": 0.00138369994238019,
+     "latency": 0.5732072999235243
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 11,
+     "thread": "MainThread",
+     "started_at": 1796467540.324226,
+     "finished_at": 1796467540.6282794,
+     "var": 13911.558477777404,
+     "client_sent": 0.0016951998695731163,
+     "latency": 0.5759327001869678
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 8,
+     "thread": "MainThread",
+     "started_at": 1796467540.6243806,
+     "finished_at": 1796467540.9344034,
+     "var": 13911.558477777404,
+     "client_sent": 0.00193060003221035,
+     "latency": 0.8828103998675942
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 11,
+     "thread": "MainThread",
+     "started_at": 1796467540.6284468,
+     "finished_at": 1796467540.9346652,
+     "var": 13911.558477777404,
+     "client_sent": 0.002150600077584386,
+     "latency": 0.8831485998816788
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 8,
+     "thread": "MainThread",
+     "started_at": 1796467540.9346318,
+     "finished_at": 1796467541.2314575,
+     "var": 13911.558477777404,
+     "client_sent": 0.0023346999660134315,
+     "latency": 1.1796333999373019
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 11,
+     "thread": "MainThread",
+     "started_at": 1796467540.9348533,
+     "finished_at": 1796467541.231315,
+     "var": 13911.558477777404,
+     "client_sent": 0.0026725998613983393,
+     "latency": 1.1789657000917941
+    }
+   ],
+   "probes": [
+    {
+     "at": 8.719996549189091e-05,
+     "latency": 0.005082699935883284
+    },
+    {
+     "at": 0.062158500077202916,
+     "latency": 0.003141499822959304
+    },
+    {
+     "at": 0.12466119998134673,
+     "latency": 0.0032625000458210707
+    },
+    {
+     "at": 0.1857723998837173,
+     "latency": 0.0031412001699209213
+    },
+    {
+     "at": 0.24816070008091629,
+     "latency": 0.003021199954673648
+    },
+    {
+     "at": 0.2948533999733627,
+     "latency": 0.003564300015568733
+    },
+    {
+     "at": 0.35625159996561706,
+     "latency": 0.0030813999474048615
+    },
+    {
+     "at": 0.41865539993159473,
+     "latency": 0.0033122000750154257
+    },
+    {
+     "at": 0.48137559997849166,
+     "latency": 0.0033485000021755695
+    },
+    {
+     "at": 0.5435226000845432,
+     "latency": 0.00337019981816411
+    },
+    {
+     "at": 0.6054199000354856,
+     "latency": 0.0037169998977333307
+    },
+    {
+     "at": 0.6671921999659389,
+     "latency": 0.0033386999275535345
+    },
+    {
+     "at": 0.7290000999346375,
+     "latency": 0.003101800102740526
+    },
+    {
+     "at": 0.7921478999778628,
+     "latency": 0.0034713998902589083
+    },
+    {
+     "at": 0.8542329000774771,
+     "latency": 0.0033622998744249344
+    },
+    {
+     "at": 0.915881099877879,
+     "latency": 0.0030780001543462276
+    },
+    {
+     "at": 0.9779536998830736,
+     "latency": 0.0032899000216275454
+    },
+    {
+     "at": 1.0396676000673324,
+     "latency": 0.0038503999821841717
+    },
+    {
+     "at": 1.1003781000617892,
+     "latency": 0.0033857999369502068
+    },
+    {
+     "at": 1.1632129000499845,
+     "latency": 0.0036680998746305704
+    }
+   ]
+  },
+  {
+   "key": "cpu-process-16",
+   "title": "CPU, process pool of 16 on 2 CPUs",
+   "path": "/lab/cpu-process",
+   "requests": 8,
+   "workers": 1,
+   "pool_size": 16,
+   "wall": 4.2718748999759555,
+   "responses": [
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 23,
+     "thread": "MainThread",
+     "started_at": 1796467555.055153,
+     "finished_at": 1796467557.1653845,
+     "var": 13911.558477777404,
+     "client_sent": 0.0004718999844044447,
+     "latency": 3.974804800003767
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 18,
+     "thread": "MainThread",
+     "started_at": 1796467555.147175,
+     "finished_at": 1796467557.3718402,
+     "var": 13911.558477777404,
+     "client_sent": 0.0007974000182002783,
+     "latency": 4.178943899925798
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 13,
+     "thread": "MainThread",
+     "started_at": 1796467555.155251,
+     "finished_at": 1796467557.4502895,
+     "var": 13911.558477777404,
+     "client_sent": 0.0011169998906552792,
+     "latency": 4.256300500128418
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 16,
+     "thread": "MainThread",
+     "started_at": 1796467555.147393,
+     "finished_at": 1796467557.3642871,
+     "var": 13911.558477777404,
+     "client_sent": 0.0014788999687880278,
+     "latency": 4.170970699982718
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 19,
+     "thread": "MainThread",
+     "started_at": 1796467555.1637046,
+     "finished_at": 1796467557.3723445,
+     "var": 13911.558477777404,
+     "client_sent": 0.001757199876010418,
+     "latency": 4.178528000134975
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 12,
+     "thread": "MainThread",
+     "started_at": 1796467555.1672928,
+     "finished_at": 1796467557.2650304,
+     "var": 13911.558477777404,
+     "client_sent": 0.0019542998634278774,
+     "latency": 4.071360600180924
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 17,
+     "thread": "MainThread",
+     "started_at": 1796467555.153977,
+     "finished_at": 1796467557.3553703,
+     "var": 13911.558477777404,
+     "client_sent": 0.0022606998682022095,
+     "latency": 4.1611819001846015
+    },
+    {
+     "mode": "cpu-process",
+     "server_pid": 1,
+     "work_pid": 25,
+     "thread": "MainThread",
+     "started_at": 1796467555.1609306,
+     "finished_at": 1796467557.4644427,
+     "var": 13911.558477777404,
+     "client_sent": 0.0024609998799860477,
+     "latency": 4.269379600184038
+    }
+   ],
+   "probes": [
+    {
+     "at": 7.069995626807213e-05,
+     "latency": 0.005093500018119812
+    },
+    {
+     "at": 0.07287040003575385,
+     "latency": 0.004420700017362833
+    },
+    {
+     "at": 0.13544319989159703,
+     "latency": 0.0030128001235425472
+    },
+    {
+     "at": 0.19747060001827776,
+     "latency": 0.05596929998137057
+    },
+    {
+     "at": 0.3054414999205619,
+     "latency": 0.046977699967101216
+    },
+    {
+     "at": 0.4147578999400139,
+     "latency": 0.002821299945935607
+    },
+    {
+     "at": 0.47851809998974204,
+     "latency": 0.07531629991717637
+    },
+    {
+     "at": 0.6166924999561161,
+     "latency": 0.00404469994828105
+    },
+    {
+     "at": 0.6782293000724167,
+     "latency": 0.07492329995147884
+    },
+    {
+     "at": 0.8177839000709355,
+     "latency": 0.003937499830499291
+    },
+    {
+     "at": 0.8790714000351727,
+     "latency": 0.07459989981725812
+    },
+    {
+     "at": 1.0184929999522865,
+     "latency": 0.004407200030982494
+    },
+    {
+     "at": 1.0802469998598099,
+     "latency": 0.07273600017651916
+    },
+    {
+     "at": 1.2189851000439376,
+     "latency": 0.003173599950969219
+    },
+    {
+     "at": 1.281199200078845,
+     "latency": 0.07133909990079701
+    },
+    {
+     "at": 1.4047095000278205,
+     "latency": 0.0032496999483555555
+    },
+    {
+     "at": 1.4664974000770599,
+     "latency": 0.004260199842974544
+    },
+    {
+     "at": 1.5286042999941856,
+     "latency": 0.0032094998750835657
+    },
+    {
+     "at": 1.5894837998785079,
+     "latency": 0.003912599990144372
+    },
+    {
+     "at": 1.6518001998774707,
+     "latency": 0.003587100189179182
+    },
+    {
+     "at": 1.713218899909407,
+     "latency": 0.03992480016313493
+    },
+    {
+     "at": 1.8053724998608232,
+     "latency": 0.0031326001044362783
+    },
+    {
+     "at": 1.8673354999627918,
+     "latency": 0.003093099920079112
+    },
+    {
+     "at": 1.9289152000565082,
+     "latency": 0.0032797998283058405
+    },
+    {
+     "at": 1.9907402999233454,
+     "latency": 0.06267330003902316
+    },
+    {
+     "at": 2.1140552000142634,
+     "latency": 0.0042477999813854694
+    },
+    {
+     "at": 2.1740182999055833,
+     "latency": 0.08109590015374124
+    },
+    {
+     "at": 2.3109090998768806,
+     "latency": 0.003859500167891383
+    },
+    {
+     "at": 2.3729057998862118,
+     "latency": 0.004418000113219023
+    },
+    {
+     "at": 2.434476099908352,
+     "latency": 0.021131700137630105
+    },
+    {
+     "at": 2.510839599883184,
+     "latency": 0.0034394001122564077
+    },
+    {
+     "at": 2.5728849000297487,
+     "latency": 0.0038056999910622835
+    },
+    {
+     "at": 2.635024999966845,
+     "latency": 0.017489999998360872
+    },
+    {
+     "at": 2.7110534000676125,
+     "latency": 0.0033135998528450727
+    },
+    {
+     "at": 2.771510099992156,
+     "latency": 0.003308099927380681
+    },
+    {
+     "at": 2.833983999909833,
+     "latency": 0.003168600145727396
+    },
+    {
+     "at": 2.8972018000204116,
+     "latency": 0.05639129993505776
+    },
+    {
+     "at": 3.0195981999859214,
+     "latency": 0.0033360000234097242
+    },
+    {
+     "at": 3.0822286000475287,
+     "latency": 0.0032770999241620302
+    },
+    {
+     "at": 3.142425499856472,
+     "latency": 0.003240700112655759
+    },
+    {
+     "at": 3.204196499893442,
+     "latency": 0.0032190000638365746
+    },
+    {
+     "at": 3.26612009992823,
+     "latency": 0.004089799942448735
+    },
+    {
+     "at": 3.3285455000586808,
+     "latency": 0.024503299966454506
+    },
+    {
+     "at": 3.4051880999468267,
+     "latency": 0.04683010000735521
+    },
+    {
+     "at": 3.5135345000308007,
+     "latency": 0.0032860999926924706
+    },
+    {
+     "at": 3.574601399945095,
+     "latency": 0.0036712000146508217
+    },
+    {
+     "at": 3.634375700028613,
+     "latency": 0.018083299975842237
+    },
+    {
+     "at": 3.7122289000544697,
+     "latency": 0.0033274998422712088
+    },
+    {
+     "at": 3.7735270999837667,
+     "latency": 0.0039184000343084335
+    },
+    {
+     "at": 3.8346935000736266,
+     "latency": 0.019498199922963977
+    },
+    {
+     "at": 3.9108915999531746,
+     "latency": 0.0032152000349014997
+    },
+    {
+     "at": 3.9725575000047684,
+     "latency": 0.0802587999496609
+    },
+    {
+     "at": 4.111654799897224,
+     "latency": 0.041008600033819675
+    },
+    {
+     "at": 4.203277699882165,
+     "latency": 0.0035212000366300344
+    },
+    {
+     "at": 4.2574457000009716,
+     "latency": 0.0036214999854564667
+    }
+   ]
+  }
+ ]
+}

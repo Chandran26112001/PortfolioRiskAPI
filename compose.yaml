@@ -6,6 +6,7 @@ services:
     # Community image of Oracle Database Free; "faststart" ships a pre-built database.
     image: gvenzl/oracle-free:23.26.4-slim-faststart
     container_name: risk-oracle
+    restart: unless-stopped # come back after Docker Desktop restarts
     ports:
       - "127.0.0.1:1521:1521" # only reachable from this machine
     environment:
@@ -44,6 +45,8 @@ services:
     environment:
       <<: *database-env
       WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2} # uvicorn worker processes
+      LAB_ENABLED: ${LAB_ENABLED:-false} # /lab endpoints for the concurrency experiments
+      CPU_POOL_SIZE: ${CPU_POOL_SIZE:-0} # 0 = one process per usable CPU
     # Like a Kubernetes CPU/memory limit: the container sees at most 2 cores and 1 GB.
     cpus: 2
     mem_limit: 1g

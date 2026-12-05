@@ -88,8 +88,63 @@
 - **Tried:** deleting a pod (replaced at once), scaling to 3, logs from all pods with `kubectl logs -l app=risk-api --prefix`.
 - **Not done:** Kustomize overlays per environment (dev/prod values), HorizontalPodAutoscaler (needs metrics-server).
 
-## Parked for later stages
+## Concurrency and using every core (completed 2026-12-05)
 
-- GIL in depth: CPU-bound vs I/O-bound work, and its effect on the web server (Stage 10).
-- How many Uvicorn workers to run against CPU cores and memory, and checking with a load test (Stage 6), then replicas vs workers in Kubernetes (Stage 7).
-- Deploying the app (Stage 13).
+Measured in the API container limited to 2 CPUs (`scripts/concurrency_lab.py`, results in `docs/concurrency-results.json`, timeline in `docs/concurrency-timeline.html`). Same work, six ways, 8 VaR jobs of ~0.29 s each:
+
+| Setup | Batch | Worst /health |
+| --- | --- | --- |
+| CPU in `async def` | 2.37 s | 846 ms |
+| CPU in `def` (threads), 1 worker | 2.63 s | 784 ms |
+| CPU in `def`, 2 workers | 1.60 s | 253 ms |
+| CPU in a process pool of 2 | **1.18 s** | **5 ms** |
+| Process pool of 16 on 2 CPUs | 4.27 s | 81 ms |
+
+- **The GIL:** one lock per Python process; only the thread holding it runs Python code. Threads help while *waiting* (I/O releases the GIL) but not for *computing*. Java threads have no such lock.
+- **`async def`** runs on the single event-loop thread: anything blocking in it (`time.sleep`, CPU work, a sync DB call) freezes every request, `/health` included. In Kubernetes that fails the liveness probe.
+- **`def`** routes run in a 40-thread pool: right for blocking I/O like python-oracledb, wrong for CPU work.
+- **CPU work → processes.** Each process has its own GIL. `ProcessPoolExecutor` + `await loop.run_in_executor(...)` keeps the event loop free; the pool's queue caps concurrent jobs. `spawn` start method, not `fork` (fork copies the server's threads and DB connections).
+- **Size from the CPU limit:** `app/cpu.py` reads `/sys/fs/cgroup/cpu.max`; `os.cpu_count()` says 16 inside a 2-CPU container. Workers × pool ≈ CPUs. A pool of 16 was the slowest run: 8 jobs time-sliced on 2 CPUs, plus 1.9 s of cold start (each process imports FastAPI and the VaR code on its first job; fix with a pool `initializer`).
+- **Workers vs replicas:** `--workers 2` = 2 processes = 2 GILs in one container; in Kubernetes prefer 1 worker per pod and more replicas.
+- **NumPy** releases the GIL inside vectorised operations and is 50–100× faster than the plain-Python loop: profile before adding processes.
+- **`lifespan`** = `@PostConstruct`/`@PreDestroy`: the pool is created once per worker process and shut down cleanly.
+
+## Oracle inside Kubernetes (2026-12-05)
+
+- **StatefulSet, not Deployment:** a database needs a stable name (`oracle-0`) and its own disk. `volumeClaimTemplates` creates a PersistentVolumeClaim (10Gi, `hostpath` storage class on Docker Desktop) that stays when the pod is deleted. Tested: deleted the pod, data was still there.
+- **Two Services:** `oracle-db` (ClusterIP, in-cluster address for the API; same name as before, so no app change) and `oracle-db-local` (LoadBalancer on localhost:1521, dev only, for pytest and DBeaver).
+- **Gotcha, Docker vs Kubernetes volumes:** Docker fills an empty named volume with the image's files; Kubernetes mounts an empty disk over them. The faststart image's prebuilt database was hidden, Oracle crash-looped with ORA-01081. Fix: an **initContainer** that copies `/opt/oracle/oradata` onto the disk once, before Oracle starts.
+- **Debugging a CrashLoopBackOff:** `kubectl describe pod` (events), `kubectl logs --previous` (the crashed run), then reproduce from a clean state.
+- **Admin password** in its own Secret `oracle-admin`; the app password Secret is shared by Oracle (to create `risk_app`) and the API.
+- **Production note:** teams usually run Oracle outside the cluster (managed, backed up, patched by DBAs); in-cluster is fine for dev and tests.
+
+## `async def` vs `def`, in one paragraph (2026-12-05)
+
+Both overlap waiting; the cost differs. At an `await`, the function pauses and the event-loop thread goes on to other requests; nothing is held while it waits, so one thread can keep thousands of waits going. A blocking call in a `def` route keeps its pool thread stuck until it returns; FastAPI's pool has 40 threads, so 100 simultaneous 300 ms waits finished in waves of 40, 40 and 20 (0.98 s, vs 0.45 s with `await`). The library decides: `await` only works with async libraries; our sync SQLAlchemy/python-oracledb calls block, so those routes are `def`. A blocking call inside `async def` is the one combination that breaks: it stops the event loop itself.
+
+## Closing summary (2026-12-05)
+
+What the project now covers, end to end:
+
+| Area | Where | Java/Spring equivalent |
+| --- | --- | --- |
+| API, validation, errors | `app/routers`, `app/schemas`, `app/error_handlers.py` | `@RestController`, DTOs + Bean Validation, `@ControllerAdvice` |
+| Config | `app/config.py` (pydantic-settings) | `@ConfigurationProperties` |
+| Oracle access | `app/models.py`, `app/repositories`, `app/db.py` | JPA entities, repositories, `@Transactional` |
+| Migrations | `migrations/` (Alembic) | Flyway |
+| Valuation in SQL | `app/repositories/valuation.py`, `app/services/valuation.py` | native query + `@Service` |
+| Tests on real Oracle | `tests/` (pytest, fixtures, overrides) | JUnit + Testcontainers + `@MockBean` |
+| Container | `Dockerfile`, `compose.yaml` | Jib/Dockerfile + compose |
+| Kubernetes | `k8s/` (Deployment, Services, ConfigMap, Secrets, Job, StatefulSet) | same objects, any language |
+| Concurrency | `app/cpu.py`, `app/routers/lab.py`, `docs/concurrency-timeline.html` | thread pools without a GIL: the new part |
+
+## Not built: where to start when it comes up at work
+
+- **Stage 5, Flask/Django:** Flask is WSGI (sync, one thread per request, no `async def` routes by default); Django brings its own ORM (Active Record style: `Fund.objects.filter(...)`) and admin. Reading an existing service is enough: map its routes and models to what we built.
+- **Kustomize:** a `k8s/base/` with today's files and `k8s/overlays/dev|prod/` that patch replicas, limits and the ConfigMap. `kubectl apply -k k8s/overlays/dev`.
+- **Stage 8, Auth/SSO:** OAuth2 + JWT with FastAPI's `OAuth2PasswordBearer` and `Security(..., scopes=[...])` dependencies; tokens validated against the identity provider's public keys (JWKS). Spring Security's resource server is the same idea.
+- **Stage 9, Batch price load:** a CLI job (like `scripts/seed_demo.py`) using `cursor.executemany` + Oracle `MERGE` for idempotent upserts, run as a Kubernetes CronJob (like our migrate Job, plus a `schedule`).
+- **Stage 10, Risk runs:** `POST /risk-runs` stores a run row and submits `app/risk/var.py` to the process pool; `GET /risk-runs/{id}` polls. Move the VaR maths to NumPy (vectorised, releases the GIL, 50-100x faster).
+- **Stage 11, Kafka:** confluent-kafka producer after the price load, consumer that starts a risk run; at-least-once delivery means consumers must be idempotent (use the run's business key), failures go to a dead-letter topic.
+- **Stage 12, CI:** GitHub Actions: `uv sync`, `ruff check`, `pytest` with an Oracle service container, `docker build`. A Jenkinsfile has the same stages.
+- **Stage 13, AWS:** Terraform for EKS (or ECS), ECR for the image, RDS for Oracle, Secrets Manager for passwords; structured JSON logs and Prometheus metrics. Check costs before `terraform apply`; `terraform destroy` removes it all.

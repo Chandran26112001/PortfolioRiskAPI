@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastAPI Concurrency Timelines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE work: an engineering test report, read like a newspaper graphics page
+   IDEA a scheduler trace (like a profiler timeline): each request is a bar on the clock, coloured by the process that ran it
+   PICTURE eight timelines on one shared time axis, with the /health replies as ticks beneath each
+   COLOUR white ground, ink #101418, blue and teal for processes, red for slow /health, one yellow slab behind the key figure
+   TYPE Manrope 800 for titles and figures, Manrope for text
+   LAYOUT figures and the timelines first; label column left of each timeline on a laptop, stacked above it on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf2);--muted:light-dark(#5b6472,#9aa4b2);--rule:light-dark(#e3e6eb,#262c35);--lane:light-dark(#f3f5f8,#171c23);--p0:light-dark(#2f5bd3,#6f94ff);--p1:light-dark(#0f9f8f,#35c9b6);--slow:light-dark(#d1342f,#ff6b63);--fast:light-dark(#9aa3b1,#5d6775);--hi:#ffd84a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.2vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;max-width:24ch}
+h2{font-weight:800;font-size:24px;letter-spacing:-.01em;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:17px;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:22px 0 4px}
+.fg{border-top:2px solid var(--ink);padding:10px 2px 0}
+.fg b{display:block;font-weight:800;font-size:clamp(30px,3.6vw,40px);line-height:1.05;white-space:nowrap}
+.fg span{color:var(--muted);font-size:14px}
+.fg.key b{background:var(--hi);color:#101418;display:inline-block;padding:2px 8px;margin-left:-8px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted);margin:18px 0 6px}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.group{margin-top:26px}
+.group h3{font-size:15px;font-weight:700;margin:0 0 2px}
+.group .sub{font-size:14px;color:var(--muted);margin:0 0 6px}
+.axis{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;font-size:13px;color:var(--muted)}
+.ticks{position:relative;height:18px;border-bottom:1px solid var(--rule)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}
+.sc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.lab b{display:block;font-size:15px;line-height:1.3}
+.lab .cfg{font-size:13px;color:var(--muted)}
+.lab .wall{font-weight:800;font-size:24px;line-height:1.2;margin-top:4px}
+.lab .wall small{font-size:13px;font-weight:600;color:var(--muted)}
+.lab p{font-size:14px;margin:4px 0 0}
+.tl{position:relative;background-image:linear-gradient(to right,var(--rule) 1px,transparent 1px);background-size:calc(100%/4.4) 100%}
+.lanes{position:relative}
+.lane{position:relative;margin:1px 0;background:var(--lane)}
+.bar{position:absolute;top:0;bottom:0;border-radius:2px}
+.probe{position:relative;height:34px;margin-top:6px;border-top:1px dashed var(--rule)}
+.probe i{position:absolute;bottom:0;width:4px;margin-left:-2px;border-radius:1px 1px 0 0}
+.probe em{position:absolute;right:0;top:2px;font-style:normal;font-size:12px;color:var(--muted);background:var(--bg);padding:0 4px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px 36px}
+.cols h3{font-size:17px;font-weight:800;margin:0 0 6px}
+.stackd{display:grid;gap:8px;font-size:14px}
+.box{border:1.5px solid var(--ink);border-radius:6px;padding:10px 12px}
+.box .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.box .box{flex:1 1 150px;border-width:1px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:3px;color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.bad{color:var(--slow);font-weight:700}
+ol{padding-left:20px;margin:0}
+ol li{margin-bottom:8px;max-width:68ch}
+code{font-size:14px;background:var(--lane);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--lane);padding:12px;border-radius:6px;font-size:14px}
+.foot{font-size:14px;color:var(--muted)}
+@media(max-width:760px){.sc,.axis{grid-template-columns:minmax(0,1fr);gap:8px}.axis>div:first-child{display:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);text-align:left}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>On 2 CPUs, a process pool ran 8 VaR jobs twice as fast and kept the server responsive</h1>
+<p class="lede">The same API container, limited to 2 CPUs, did the same work six ways. Each bar below is one request, drawn on the real clock and coloured by the process that ran it. The ticks under each timeline are <code>/health</code> pings sent every 50 ms: tall red ticks mean the server could not answer.</p>
+<div class="figs">
+<div class="fg key"><b>1.18 s</b><span>8 VaR jobs in a process pool of 2</span></div>
+<div class="fg"><b>2.37 s</b><span>the same 8 jobs in <code>async def</code></span></div>
+<div class="fg"><b>5 ms</b><span>worst <code>/health</code> reply with the pool, vs 846 ms</span></div>
+<div class="fg"><b>4.27 s</b><span>pool of 16 sized from <code>os.cpu_count()</code></span></div>
+</div>
+<div class="legend">
+<span><i style="background:var(--p0)"></i>process A</span>
+<span><i style="background:var(--p1)"></i>process B</span>
+<span><i style="background:var(--fast)"></i><code>/health</code> answered fast</span>
+<span><i style="background:var(--slow)"></i><code>/health</code> over 100 ms</span>
+</div>
+<div class="axis"><div></div><div class="ticks" id="ticks"></div></div>
+<div class="group"><h3>Waiting on I/O</h3><p class="sub">300 ms of waiting per request, standing in for a database or HTTP call.</p><div id="g-wait"></div></div>
+<div class="group"><h3>CPU work</h3><p class="sub">One plain-Python historical VaR per request, about 0.29 s of CPU on its own.</p><div id="g-cpu"></div></div>
+</div>
+</header>
+
+<section class="band" style="border-top:1px solid var(--rule)">
+<div class="wrap cols">
+<div>
+<h3>Where a request runs</h3>
+<div class="stackd">
+<div class="box"><b>Container</b>: 2 CPUs (cgroup limit; <code>os.cpu_count()</code> wrongly says 16)
+ <div class="row">
+  <div class="box"><b>uvicorn worker process</b> (one GIL each)
+   <div class="row">
+    <div class="box"><span class="tag" style="background:var(--p0)">event loop</span><br><code>async def</code> routes. One thread; any blocking call stops every request.</div>
+    <div class="box"><span class="tag" style="background:var(--muted)">thread pool</span><br><code>def</code> routes, 40 threads. Fine for waiting; the GIL lets only one run Python.</div>
+   </div>
+  </div>
+  <div class="box"><b>process pool</b>, sized to the CPU limit<div class="row"><div class="box"><span class="tag" style="background:var(--p1)">own GIL each</span><br>CPU jobs run truly in parallel; the event loop just awaits them.</div></div></div>
+ </div>
+</div>
+</div>
+</div>
+<div>
+<h3>What the timelines show</h3>
+<p><b>Waiting is cheap.</b> 20 requests that each wait 300 ms finish in 0.33 s, whether they <code>await</code> on the event loop or block in the thread pool. Both are fine for I/O.</p>
+<p><b>Blocking the event loop serialises everything.</b> <code>time.sleep</code> or heavy CPU inside <code>async def</code> makes requests run one by one, and even <code>/health</code> waits 842 ms. In Kubernetes, that is how a busy pod fails its liveness probe and gets restarted.</p>
+<p><b>Threads don't add CPU.</b> 8 threads overlap on the clock, but the GIL lets one run Python at a time, so the batch is no faster (2.63 s) and every job takes 4 to 8 times longer.</p>
+<p><b>Processes do.</b> Each process has its own GIL. A pool of 2 on 2 CPUs runs two jobs at a time at full speed, and the event loop stays free.</p>
+</div>
+</div>
+</section>
+
+<section class="band" style="border-top:1px solid var(--rule)">
+<div class="wrap">
+<h2>All eight runs</h2>
+<p class="foot">Batch time is from the first request sent to the last answer received. Job latency is per request, as the client saw it.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Setup</th><th>Requests</th><th>Batch time</th><th>Avg latency</th><th>Worst /health</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+</section>
+
+<section class="band" style="border-top:1px solid var(--rule)">
+<div class="wrap cols">
+<div>
+<h3>Sizing rules for the risk service</h3>
+<ol>
+<li><b>I/O routes:</b> <code>async def</code> with an async driver, or <code>def</code> with a blocking one (our python-oracledb calls). Never block inside <code>async def</code>.</li>
+<li><b>CPU jobs (VaR, ES):</b> a <code>ProcessPoolExecutor</code>, awaited with <code>run_in_executor</code>. Its queue also caps how many jobs run at once.</li>
+<li><b>Size from the CPU limit, not the host:</b> read <code>/sys/fs/cgroup/cpu.max</code> (<code>app/cpu.py</code>). Total CPU processes = workers × pool size ≈ CPUs.</li>
+<li><b>In Kubernetes:</b> 1 uvicorn worker per pod, CPU limit of N, pool of N; scale with replicas.</li>
+<li><b>Warm the pool:</b> the pool of 16 lost 1.9 s because each process imported FastAPI, pydantic and the VaR module on its first job. Import the job's modules in an <code>initializer</code>.</li>
+<li><b>NumPy changes the picture:</b> its vectorised maths releases the GIL and runs 50 to 100 times faster than this plain-Python loop, so profile before adding processes.</li>
+</ol>
+</div>
+<div>
+<h3>How it was measured</h3>
+<p class="foot">Docker Desktop on a 16-core Windows machine; API container limited to <code>cpus: 2</code>, <code>mem_limit: 1g</code>. Each scenario restarts the container with its worker and pool sizes, sends 4 warm-up requests, then fires the batch at once with httpx2 while pinging <code>/health</code>. Server timestamps are shifted onto the client clock using each response's arrival time, so bars line up with the pings to within a few milliseconds. Results: <code>docs/concurrency-results.json</code>.</p>
+<pre>uv run python -m scripts.concurrency_lab</pre>
+</div>
+</div>
+</section>
+
+<script>
+{
+const DATA=[{"key":"wait-async","title":"I/O wait, async def + await","workers":1,"pool":0,"n":20,"wall":0.33,"procs":1,"inproc":true,"jobs":[[0,0.005,0.304,0.302],[0,0.005,0.306,0.303],[0,0.006,0.307,0.303],[0,0.02,0.32,0.317],[0,0.02,0.32,0.317],[0,0.021,0.321,0.317],[0,0.021,0.321,0.318],[0,0.021,0.321,0.318],[0,0.021,0.321,0.319],[0,0.022,0.322,0.318],[0,0.022,0.322,0.318],[0,0.022,0.322,0.319],[0,0.022,0.323,0.319],[0,0.022,0.323,0.319],[0,0.023,0.323,0.319],[0,0.023,0.323,0.319],[0,0.023,0.324,0.32],[0,0.023,0.324,0.32],[0,0.023,0.324,0.32],[0,0.024,0.324,0.32]],"probes":[[0.0,13.3],[0.059,2.5],[0.121,3.2],[0.183,3.7],[0.247,3.3],[0.303,2.1]]},{"key":"wait-blocking-async","title":"I/O wait, async def + time.sleep (bug)","workers":1,"pool":0,"n":8,"wall":2.42,"procs":1,"inproc":true,"jobs":[[0,0.004,0.304,0.304],[0,0.305,0.606,0.604],[0,0.607,0.907,0.905],[0,0.908,1.209,1.207],[0,1.211,1.511,1.509],[0,1.513,1.813,1.811],[0,1.815,2.116,2.113],[0,2.117,2.418,2.415]],"probes":[[0.0,5.2],[0.065,842.2],[0.966,243.3],[1.262,249.2],[1.571,242.7],[1.879,236.9],[2.175,243.2]]},{"key":"wait-thread","title":"I/O wait, def (thread pool)","workers":1,"pool":0,"n":20,"wall":0.33,"procs":1,"inproc":true,"jobs":[[0,0.005,0.306,0.305],[0,0.005,0.305,0.305],[0,0.005,0.305,0.304],[0,0.017,0.317,0.315],[0,0.018,0.318,0.315],[0,0.018,0.319,0.316],[0,0.02,0.32,0.318],[0,0.021,0.321,0.318],[0,0.021,0.321,0.318],[0,0.022,0.322,0.319],[0,0.023,0.323,0.32],[0,0.023,0.323,0.319],[0,0.024,0.324,0.321],[0,0.024,0.324,0.321],[0,0.025,0.325,0.323],[0,0.025,0.326,0.322],[0,0.026,0.327,0.325],[0,0.027,0.328,0.323],[0,0.027,0.327,0.325],[0,0.027,0.327,0.324]],"probes":[[0.0,11.0],[0.051,3.2],[0.113,3.8],[0.174,4.2],[0.236,3.9],[0.298,3.0]]},{"key":"cpu-async","title":"CPU, async def (bug)","workers":1,"pool":0,"n":8,"wall":2.37,"procs":1,"inproc":true,"jobs":[[0,0.004,0.319,0.318],[0,0.32,0.577,0.576],[0,0.578,0.89,0.889],[0,0.892,1.155,1.154],[0,1.157,1.48,1.478],[0,1.482,1.802,1.8],[0,1.803,2.077,2.075],[0,2.079,2.366,2.364]],"probes":[[0.0,5.1],[0.044,846.2],[0.955,201.5],[1.218,262.9],[1.541,261.1],[1.867,210.9],[2.129,237.7]]},{"key":"cpu-thread-1w","title":"CPU, def, 1 worker","workers":1,"pool":0,"n":8,"wall":2.63,"procs":1,"inproc":true,"jobs":[[0,0.159,1.676,2.2],[0,0.164,1.92,2.195],[0,0.174,1.311,1.822],[0,0.576,2.306,2.316],[0,0.609,2.328,2.315],[0,1.023,2.242,2.193],[0,1.578,2.711,2.561],[0,1.826,2.788,2.631]],"probes":[[0.0,5.2],[0.067,97.3],[0.22,233.8],[0.513,784.4],[1.358,135.2],[1.558,202.5],[1.823,282.4],[2.164,37.5],[2.257,66.2],[2.38,160.1],[2.613,20.8]]},{"key":"cpu-thread-2w","title":"CPU, def, 2 workers","workers":2,"pool":0,"n":8,"wall":1.6,"procs":2,"inproc":true,"jobs":[[0,0.02,1.494,1.543],[0,0.025,1.557,1.543],[1,0.027,1.438,1.438],[1,0.048,1.149,1.179],[0,0.062,1.546,1.544],[1,0.25,1.615,1.597],[1,0.297,1.583,1.598],[0,0.348,1.559,1.543]],"probes":[[0.0,5.8],[0.068,212.5],[0.332,44.1],[0.439,25.6],[0.516,39.1],[0.609,60.2],[0.733,94.9],[0.89,253.1],[1.201,227.3],[1.479,106.7]]},{"key":"cpu-process","title":"CPU, process pool of 2","workers":1,"pool":2,"n":8,"wall":1.18,"procs":2,"inproc":false,"jobs":[[0,0.006,0.27,0.269],[1,0.006,0.274,0.273],[0,0.27,0.574,0.573],[1,0.275,0.579,0.576],[0,0.575,0.885,0.883],[1,0.579,0.885,0.883],[0,0.885,1.182,1.18],[1,0.885,1.182,1.179]],"probes":[[0.0,5.1],[0.062,3.1],[0.125,3.3],[0.186,3.1],[0.248,3.0],[0.295,3.6],[0.356,3.1],[0.419,3.3],[0.481,3.3],[0.544,3.4],[0.605,3.7],[0.667,3.3],[0.729,3.1],[0.792,3.5],[0.854,3.4],[0.916,3.1],[0.978,3.3],[1.04,3.9],[1.1,3.4],[1.163,3.7]]},{"key":"cpu-process-16","title":"CPU, process pool of 16 on 2 CPUs","workers":1,"pool":16,"n":8,"wall":4.27,"procs":8,"inproc":false,"jobs":[[6,1.863,3.973,3.975],[2,1.955,4.172,4.171],[4,1.955,4.18,4.179],[3,1.962,4.163,4.161],[1,1.963,4.258,4.256],[7,1.969,4.272,4.269],[5,1.972,4.18,4.179],[0,1.975,4.073,4.071]],"probes":[[0.0,5.1],[0.073,4.4],[0.135,3.0],[0.197,56.0],[0.305,47.0],[0.415,2.8],[0.479,75.3],[0.617,4.0],[0.678,74.9],[0.818,3.9],[0.879,74.6],[1.018,4.4],[1.08,72.7],[1.219,3.2],[1.281,71.3],[1.405,3.2],[1.466,4.3],[1.529,3.2],[1.589,3.9],[1.652,3.6],[1.713,39.9],[1.805,3.1],[1.867,3.1],[1.929,3.3],[1.991,62.7],[2.114,4.2],[2.174,81.1],[2.311,3.9],[2.373,4.4],[2.434,21.1],[2.511,3.4],[2.573,3.8],[2.635,17.5],[2.711,3.3],[2.772,3.3],[2.834,3.2],[2.897,56.4],[3.02,3.3],[3.082,3.3],[3.142,3.2],[3.204,3.2],[3.266,4.1],[3.329,24.5],[3.405,46.8],[3.514,3.3],[3.575,3.7],[3.634,18.1],[3.712,3.3],[3.774,3.9],[3.835,19.5],[3.911,3.2],[3.973,80.3],[4.112,41.0],[4.203,3.5],[4.257,3.6]]}];
+const NOTES={
+"wait-async":"20 waits overlap on one thread; /health stays fast.",
+"wait-blocking-async":"time.sleep froze the event loop: requests ran one at a time.",
+"wait-thread":"def routes block in the thread pool, so waits still overlap. Right for sync drivers like python-oracledb.",
+"cpu-async":"CPU work in async def freezes the loop exactly like the sleep bug.",
+"cpu-thread-1w":"8 threads overlap, but the GIL runs one at a time: no faster, each job 4 to 8 times slower.",
+"cpu-thread-2w":"Two processes, two GILs: 1.6 times faster, but jobs still fight inside each worker.",
+"cpu-process":"Pool sized to the 2-CPU limit: two jobs at a time at full speed; the loop stays free.",
+"cpu-process-16":"8 jobs at once on 2 CPUs, each 7 times slower, after 1.9 s of cold start. Slowest of all."};
+const SPAN=4.4,MS=850;
+const PROC=['var(--p0)','var(--p1)','color-mix(in srgb,var(--p0) 60%,var(--p1))','color-mix(in srgb,var(--p0) 35%,var(--p1))','color-mix(in srgb,var(--p1) 60%,var(--ink))','color-mix(in srgb,var(--p0) 60%,var(--ink))','color-mix(in srgb,var(--p1) 80%,var(--bg))','color-mix(in srgb,var(--p0) 80%,var(--bg))'];
+const pct=t=>Math.max(0,Math.min(100,t/SPAN*100));
+const cfg=s=>[s.workers+(s.workers>1?' workers':' worker'),s.pool?'pool of '+s.pool:(s.key.startsWith('cpu')?'no pool':''),s.n+' requests'].filter(Boolean).join(' · ');
+const worst=s=>Math.max(...s.probes.map(p=>p[1]));
+const avg=s=>s.jobs.reduce((a,j)=>a+j[3],0)/s.jobs.length;
+const block=s=>{
+ const h=s.n>10?6:12;
+ const lanes=s.jobs.map(j=>`<div class="lane" style="height:${h}px"><div class="bar" style="left:${pct(j[1])}%;width:${Math.max(.3,pct(j[2])-pct(j[1]))}%;background:${PROC[j[0]%PROC.length]}"></div></div>`).join('');
+ const probes=s.probes.map(p=>`<i style="left:${pct(p[0])}%;height:${Math.max(8,Math.min(100,p[1]/MS*100))}%;background:${p[1]>100?'var(--slow)':'var(--fast)'}" title="${p[1]} ms"></i>`).join('');
+ return `<div class="sc"><div class="lab"><b>${s.title}</b><span class="cfg">${cfg(s)}</span><div class="wall">${s.wall.toFixed(2)} s <small>batch</small></div><p>${NOTES[s.key]}</p></div><div class="tl"><div class="lanes">${lanes}</div><div class="probe">${probes}<em>worst /health ${Math.round(worst(s))} ms</em></div></div></div>`;
+};
+document.getElementById('ticks').innerHTML=[0,1,2,3,4].map(t=>`<span style="left:${pct(t)}%">${t} s</span>`).join('');
+document.getElementById('g-wait').innerHTML=DATA.filter(s=>s.key.startsWith('wait')).map(block).join('');
+document.getElementById('g-cpu').innerHTML=DATA.filter(s=>s.key.startsWith('cpu')).map(block).join('');
+document.getElementById('rows').innerHTML=DATA.map(s=>`<tr><td data-l="Setup"><b>${s.title}</b><br><span class="foot">${cfg(s)}</span></td><td class="n" data-l="Requests">${s.n}</td><td class="n" data-l="Batch time">${s.wall.toFixed(2)} s</td><td class="n" data-l="Avg latency">${avg(s).toFixed(2)} s</td><td class="n${worst(s)>100?' bad':''}" data-l="Worst /health">${Math.round(worst(s))} ms</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

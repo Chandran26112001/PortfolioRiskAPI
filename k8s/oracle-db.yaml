@@ -1,11 +1,126 @@
-# Oracle runs outside the cluster (in docker compose here; a managed database in production).
-# An ExternalName Service gives it a stable in-cluster name, oracle-db. Moving to another
-# database host means changing this one line, not every Deployment.
+# Oracle Database Free inside the cluster.
+#
+# A StatefulSet, not a Deployment: a database needs a stable name (oracle-0) and its own
+# disk that follows it across restarts. volumeClaimTemplates asks Kubernetes for that disk
+# (a PersistentVolumeClaim); on Docker Desktop it lives on the VM, like a named volume.
+# Passwords come from two Secrets created with kubectl (see README), never from this file.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: oracle
+  namespace: risk
+spec:
+  serviceName: oracle-db
+  replicas: 1 # one database; Oracle Free can't be clustered
+  selector:
+    matchLabels:
+      app: oracle
+  template:
+    metadata:
+      labels:
+        app: oracle
+    spec:
+      securityContext:
+        fsGroup: 54321 # the image's 'oracle' group may write to the volume
+      terminationGracePeriodSeconds: 60 # time for a clean database shutdown
+      # Docker fills an empty named volume with the image's files; Kubernetes does not, it
+      # mounts an empty disk over them. The faststart image ships a ready-made database in
+      # /opt/oracle/oradata, so copy it onto the new disk once, before Oracle starts.
+      initContainers:
+        - name: seed-datafiles
+          image: gvenzl/oracle-free:23.26.4-slim-faststart
+          command:
+            - sh
+            - -c
+            - |
+              if [ -z "$(ls -A /mnt/oradata)" ]; then
+                echo "Empty volume: copying the prebuilt database"
+                cp -a /opt/oracle/oradata/. /mnt/oradata/
+              else
+                echo "Volume already has a database: nothing to copy"
+              fi
+          volumeMounts:
+            - name: oradata
+              mountPath: /mnt/oradata
+      containers:
+        - name: oracle
+          image: gvenzl/oracle-free:23.26.4-slim-faststart
+          ports:
+            - name: oracle
+              containerPort: 1521
+          env:
+            - name: ORACLE_PASSWORD # SYS/SYSTEM admin password
+              valueFrom:
+                secretKeyRef:
+                  name: oracle-admin
+                  key: ORACLE_PASSWORD
+            - name: APP_USER # created on first start
+              valueFrom:
+                configMapKeyRef:
+                  name: risk-api-config
+                  key: ORACLE_APP_USER
+            - name: APP_USER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: risk-api-db
+                  key: ORACLE_APP_PASSWORD
+          volumeMounts:
+            - name: oradata
+              mountPath: /opt/oracle/oradata
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 3Gi
+          # First start creates the database files: allow up to 5 minutes.
+          startupProbe:
+            exec:
+              command: ["healthcheck.sh"]
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command: ["healthcheck.sh"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+  volumeClaimTemplates:
+    - metadata:
+        name: oradata
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi
+---
+# In-cluster address for the API: oracle-db:1521. Same name as before, so the
+# ConfigMap and the API need no change.
 apiVersion: v1
 kind: Service
 metadata:
   name: oracle-db
   namespace: risk
 spec:
-  type: ExternalName
-  externalName: host.docker.internal # Docker Desktop's name for this Windows machine
+  selector:
+    app: oracle
+  ports:
+    - name: oracle
+      port: 1521
+      targetPort: oracle
+---
+# Local development only: publishes Oracle on localhost:1521 for DBeaver and pytest.
+# A production database is never exposed like this.
+apiVersion: v1
+kind: Service
+metadata:
+  name: oracle-db-local
+  namespace: risk
+spec:
+  type: LoadBalancer
+  selector:
+    app: oracle
+  ports:
+    - name: oracle
+      port: 1521
+      targetPort: oracle
